@@ -15,16 +15,14 @@ import hashlib
 import math
 import re
 from collections import Counter
-from typing import Sequence
+from collections.abc import Sequence
 
 from app.models import Evidence
 
 _TOKEN = re.compile(r"[a-z0-9]+")
 _SENT = re.compile(r"(?<=[.!?])\s+")
 _STOP = frozenset(
-    "a an the is are was were be been being of for to in on at by with and or "
-    "what which who whom how when where why do does did this that these those it "
-    "its as from into about can could should would will i you we they he she".split()
+    ["a", "an", "the", "is", "are", "was", "were", "be", "been", "being", "of", "for", "to", "in", "on", "at", "by", "with", "and", "or", "what", "which", "who", "whom", "how", "when", "where", "why", "do", "does", "did", "this", "that", "these", "those", "it", "its", "as", "from", "into", "about", "can", "could", "should", "would", "will", "i", "you", "we", "they", "he", "she"]
 )
 
 

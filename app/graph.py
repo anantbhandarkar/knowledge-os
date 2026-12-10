@@ -17,11 +17,11 @@ edge. Express trades completeness for latency — it never loops.
 
 from __future__ import annotations
 
-from langgraph.graph import StateGraph, END
+from langgraph.graph import END, StateGraph
 
+from app import compression, generation, planning, rerank, retrieval, routing
 from app.models import GateDecision, Lane, PipelineState
 from app.verify import decide_gate, score_evidence
-from app import retrieval, rerank, generation, planning, routing, compression
 
 MAX_REPAIR_ITERATIONS = 3
 

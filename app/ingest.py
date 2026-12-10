@@ -10,8 +10,8 @@ from __future__ import annotations
 import hashlib
 import re
 import uuid
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 from app import runtime
 from app.parsing import CanonicalDoc, parse_file

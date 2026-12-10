@@ -10,8 +10,8 @@ loops forever. It is yours to write — see the TODO.
 
 from __future__ import annotations
 
-from app.models import GateDecision, PipelineState, VerificationScores
 from app import generation
+from app.models import GateDecision, PipelineState, VerificationScores
 
 # Tunable thresholds. Start here; move them once your golden-set eval tells you to.
 PASS_THRESHOLD = 0.70          # spec's default confidence_threshold

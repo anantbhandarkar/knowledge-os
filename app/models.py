@@ -8,6 +8,7 @@ takes and returns a `PipelineState`, so the graph stays inspectable and testable
 from __future__ import annotations
 
 from enum import Enum
+
 from pydantic import BaseModel, Field
 
 

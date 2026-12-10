@@ -9,6 +9,7 @@ never needs the raw file again.
 from __future__ import annotations
 
 from typing import Literal
+
 from pydantic import BaseModel, Field
 
 BlockType = Literal["heading", "paragraph", "list", "table", "code", "caption"]
@@ -31,7 +32,7 @@ class CanonicalBlock(BaseModel):
             head = "| " + " | ".join(self.rows[0]) + " |"
             sep = "| " + " | ".join("---" for _ in self.rows[0]) + " |"
             body = "\n".join("| " + " | ".join(r) + " |" for r in self.rows[1:])
-            return "\n".join([head, sep, body]).rstrip()
+            return f"{head}\n{sep}\n{body}".rstrip()
         if self.type == "code":
             return f"```\n{self.text}\n```"
         return self.text

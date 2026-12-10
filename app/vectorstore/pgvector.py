@@ -7,7 +7,7 @@ clause, during the query, never after. That is the spec's security invariant mad
 
 from __future__ import annotations
 
-from typing import Sequence
+from collections.abc import Sequence
 
 import numpy as np
 from pgvector.psycopg import register_vector_async  # type: ignore[import-untyped]
