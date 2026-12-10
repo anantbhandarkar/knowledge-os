@@ -325,6 +325,22 @@ Knowledge OS is **paused after Phase 1**. Current state of the scaffold:
 | `app/cache.py` — semantic answer cache · `app/evals/` — faithfulness + golden set | ✅ complete |
 | Deep Lane LLM planner, knowledge graph, ColPali, React UI, K8s | ⏳ remaining |
 
+### What this proves
+
+Each row links to the code and to a test or a committed eval output. All tests run offline in CI (no model download, no API key). Numbers come from a local run on the 3-document demo corpus and the 6-item golden set; they are small-sample results, not benchmarks.
+
+| Capability | Code | Evidence | Measured result |
+|---|---|---|---|
+| Cross-encoder reranking (Hugging Face, PyTorch) | [`app/providers/cross_encoder.py`](app/providers/cross_encoder.py) | [`evals/results/rerank_compare.json`](evals/results/rerank_compare.json), [`tests/test_cross_encoder.py`](tests/test_cross_encoder.py) | Grounded-answer rate 3/6 (lexical) → 4/6 (`ms-marco-MiniLM-L-6-v2`) |
+| Model fallback + timeout | [`app/providers/gateway.py`](app/providers/gateway.py), [`app/runtime.py`](app/runtime.py) `build_gateway` | [`tests/test_gateway.py`](tests/test_gateway.py), [`tests/test_runtime_gateway.py`](tests/test_runtime_gateway.py) | Error and timeout fall through to the next model; a down LLM ends at the extractive floor |
+| Response cache (prompt hash) | [`app/providers/gateway.py`](app/providers/gateway.py) `PromptCache` | [`tests/test_gateway.py`](tests/test_gateway.py) | Same prompt → 1 model call; TTL expiry, LRU eviction, failures not cached |
+| LangChain retriever adapter | [`app/adapters/langchain.py`](app/adapters/langchain.py) | [`tests/test_langchain_adapter.py`](tests/test_langchain_adapter.py) | Same ACL-filtered hybrid retrieval + rerank; tenant isolation tested |
+| Model registry, golden-gated promotion | [`app/evals/registry.py`](app/evals/registry.py) | [`registry/runs.jsonl`](registry/runs.jsonl), [`registry/champion.json`](registry/champion.json), [`tests/test_registry.py`](tests/test_registry.py) | 3 runs recorded; cross-encoder run promoted; a later 3/6 run refused as a regression |
+| Incident runbook | [`docs/runbook.md`](docs/runbook.md) | Steps link to `verify.py`, `gateway.py`, `pgvector.py` | Bad answers, model down, slow database |
+| Responsible AI | [`docs/responsible-ai.md`](docs/responsible-ai.md) | Abstain item is a hard veto in `golden_gate` | Data flows, abstain policy, human review, and listed gaps |
+
+Reproduce: `pip install -e ".[dev,rerank,langchain]"`, then `python -m app.evals.compare_rerank` and `python -m app.evals.registry record --reranker cross-encoder --promote`.
+
 ---
 
 ## 🗺️ Roadmap
