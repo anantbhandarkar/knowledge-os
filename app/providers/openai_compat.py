@@ -8,8 +8,9 @@ generators are thin subclasses that just fill in base_url and the key env var.
 
 from __future__ import annotations
 
+import hashlib
 import os
-from typing import Sequence
+from collections.abc import Sequence
 
 from openai import AsyncOpenAI
 
@@ -23,6 +24,8 @@ _SYSTEM = (
     "'I don't have sufficient evidence to answer this confidently.' "
     "Do not use outside knowledge. Be concise — at most 3 sentences."
 )
+# Recorded with every eval run (app/evals/registry.py): a prompt edit = a new version.
+PROMPT_VERSION = "examiner-" + hashlib.sha256(_SYSTEM.encode()).hexdigest()[:8]
 
 
 class OpenAICompatibleGenerator:
@@ -38,6 +41,7 @@ class OpenAICompatibleGenerator:
             )
         self.model = model
         self.name = f"{provider}:{model}"
+        self.prompt_version = PROMPT_VERSION
         self.client = AsyncOpenAI(base_url=base_url, api_key=key)
 
     @staticmethod

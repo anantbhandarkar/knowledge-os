@@ -24,7 +24,9 @@ jobs:
       - name: Install (dev + api extras for full type resolution)
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev,api,parse]"
+          # CPU-only torch wheel keeps the install small; tests never download a model.
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[dev,api,parse,rerank,langchain]"
 
       - name: Ruff (lint)
         run: ruff check .
