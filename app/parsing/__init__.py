@@ -11,8 +11,8 @@ Quality ladder for producing canonical JSON (best effort first):
   3. optional LLM refinement (clean noisy extraction into well-formed JSON)
 """
 
-from app.parsing.canonical import CanonicalBlock, CanonicalDoc, CanonicalSection
 from app.parsing.base import Parser, detect_format, get_parser, parse_file
+from app.parsing.canonical import CanonicalBlock, CanonicalDoc, CanonicalSection
 
 __all__ = [
     "CanonicalBlock", "CanonicalDoc", "CanonicalSection",

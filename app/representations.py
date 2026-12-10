@@ -9,6 +9,7 @@ work is opt-in via runtime.GENERATOR and never required.
 
 from __future__ import annotations
 
+import itertools
 import re
 from collections import Counter
 
@@ -24,11 +25,7 @@ _CAMEL = re.compile(r"\b[A-Z][a-z0-9]+(?:[A-Z][a-z0-9]+)+\b")
 _ERRCODE = re.compile(r"\b[A-Za-z]+[-_]?\d{2,}\b|\b[A-Z]{1,}\d+\b")
 
 _STOP = frozenset(
-    "a an the is are was were be been being of for to in on at by with and or "
-    "what which who whom how when where why do does did this that these those it "
-    "its as from into about can could should would will i you we they he she "
-    "not but if then than so such have has had no nor only own same too very "
-    "section describe describes our your their".split()
+    ["a", "an", "the", "is", "are", "was", "were", "be", "been", "being", "of", "for", "to", "in", "on", "at", "by", "with", "and", "or", "what", "which", "who", "whom", "how", "when", "where", "why", "do", "does", "did", "this", "that", "these", "those", "it", "its", "as", "from", "into", "about", "can", "could", "should", "would", "will", "i", "you", "we", "they", "he", "she", "not", "but", "if", "then", "than", "so", "such", "have", "has", "had", "no", "nor", "only", "own", "same", "too", "very", "section", "describe", "describes", "our", "your", "their"]
 )
 
 
@@ -173,7 +170,7 @@ def generate_anchors(text: str, k: int = 6) -> list[str]:
     # Simple variants: adjacent bigrams drawn from the original token order, restricted
     # to top keywords, to capture short phrases deterministically.
     top_set = set(top)
-    for a, b in zip(content, content[1:]):
+    for a, b in itertools.pairwise(content):
         if a in top_set and b in top_set and a != b:
             variant = f"{a} {b}"
             if variant not in seen:

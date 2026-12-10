@@ -15,9 +15,9 @@ import re
 
 __all__ = [
     "detect_pii",
-    "redact_pii",
     "detect_prompt_injection",
     "map_roles_to_acl",
+    "redact_pii",
 ]
 
 # --- PII patterns (order matters: more specific patterns first) ----------------

@@ -7,7 +7,9 @@ in-memory demo), never after. That is the spec's non-negotiable security invaria
 
 from __future__ import annotations
 
-from typing import Protocol, Sequence
+from collections.abc import Sequence
+from typing import Protocol
+
 from pydantic import BaseModel, Field
 
 from app.models import Hit

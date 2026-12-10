@@ -12,4 +12,4 @@ Switching engines is a config change, not a rewrite.
 from app.vectorstore.base import StoredChunk, VectorStore
 from app.vectorstore.memory import InMemoryVectorStore
 
-__all__ = ["StoredChunk", "VectorStore", "InMemoryVectorStore"]
+__all__ = ["InMemoryVectorStore", "StoredChunk", "VectorStore"]

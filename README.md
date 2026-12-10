@@ -4,9 +4,9 @@
 
 # Knowledge OS
 
-### The retrieval-first knowledge engine that refuses to hallucinate.
+### A retrieval-first knowledge engine that cites its sources and abstains when evidence is thin.
 
-**Verify → then generate.** Every answer is grounded in your documents, cited to the exact span, and abstained on when the evidence isn't there. Built for enterprise corpora, multi-tenant from day one, and provider-agnostic across Anthropic, OpenAI, Gemini, and local models.
+**Verify → then generate.** Every answer is grounded in your documents, cited to the exact span, and abstained on when the evidence isn't there. Designed for enterprise corpora, with multi-tenant access control, and provider-agnostic across Anthropic, OpenAI, Gemini, and local models.
 
 <p>
 <a href="#-quickstart"><img src="https://img.shields.io/badge/quickstart-5%20min-22c55e?style=for-the-badge" alt="Quickstart" /></a>
@@ -21,10 +21,10 @@
 <img src="https://img.shields.io/badge/orchestration-LangGraph-1c3c3c.svg" alt="LangGraph" />
 <img src="https://img.shields.io/badge/store-PostgreSQL%20%2B%20pgvector-336791.svg?logo=postgresql&logoColor=white" alt="pgvector" />
 <img src="https://img.shields.io/badge/PRs-welcome-ff69b4.svg" alt="PRs welcome" />
-<img src="https://img.shields.io/badge/status-Phase%201%20(pre--release)-f59e0b.svg" alt="Status" />
+<img src="https://img.shields.io/badge/status-paused%20after%20Phase%201-f59e0b.svg" alt="Status: paused after Phase 1" />
 </p>
 
-⭐️ **Star this repo** to follow along — we ship the verify-gate, agentic Deep Lane, and visual retrieval in public.
+> **Status: paused after Phase 1.** The offline Express Lane works end to end and is covered by tests. The Deep Lane, knowledge graph, visual retrieval and UI are not built. The performance figures below are design targets, not measurements. See [Project Status](#-project-status).
 
 [**Quickstart**](#-quickstart) · [**Features**](#-key-features) · [**Architecture**](#-architecture) · [**Enterprise Guide**](./docs/ENTERPRISE_GUIDE.md) · [**Roadmap**](#-roadmap) · [**Contributing**](#-contributing) · [**License**](#-license)
 
@@ -46,7 +46,6 @@
 - [Roadmap](#-roadmap)
 - [How It Compares](#-how-it-compares)
 - [Contributing](#-contributing)
-- [Star History](#-star-history)
 - [License](#-license)
 - [Acknowledgements](#-acknowledgements)
 
@@ -60,7 +59,7 @@ Most "enterprise RAG" is a vector-search chatbot: embed chunks, run `top_k`, stu
 
 | Principle | What it means for you |
 |---|---|
-| 🔒 **Verify → then generate** | No token is produced until retrieved evidence passes a grounding gate. Fail → repair loop, not hallucination. |
+| 🔒 **Verify → then generate** | No token is produced until retrieved evidence passes a grounding gate. Fail → repair loop, then abstain. |
 | 📌 **Cite every claim** | Each sentence maps to a `doc_id`, page, section, and **character span** — render clickable highlights like NotebookLM. |
 | 🙅 **Abstain when unsure** | "I don't have sufficient evidence" is a correct, first-class answer. |
 | 🧬 **Multi-representation** | One corpus → canonical chunks + hierarchical summaries + synthetic Q&A + retrieval anchors + entity index + knowledge graph. |
@@ -81,7 +80,7 @@ Most "enterprise RAG" is a vector-search chatbot: embed chunks, run `top_k`, stu
 - **🗄️ Swappable vector store** — `PgVectorStore` (default, one SQL query for vector + BM25 + ACL) scales to ~2M chunks; `TurboVecStore` (quantized, 8× less RAM) flips on via `VECTOR_STORE=turbovec` for 5M+ chunks — **zero pipeline changes**.
 - **🧠 Contextual embeddings** — every chunk is prefixed with document/section context before embedding (Anthropic's technique), cutting retrieval-failure rates dramatically.
 - **📄 Full-document stuffing** — when retrieval concentrates on ≤5 docs that fit the window, stuff whole parsed docs instead of fragments (the NotebookLM pattern).
-- **📊 Eval-gated** — RAGAS faithfulness/relevancy/precision + a golden dataset + regression CI. "Low hallucination" is *measured*, not asserted.
+- **📊 Eval-gated** — RAGAS faithfulness/relevancy/precision + a golden dataset + regression CI. Faithfulness is meant to be measured with the golden set, not asserted.
 - **🔭 Observable** — OpenTelemetry traces per stage, Langfuse/Phoenix integration, and an explicit failure taxonomy (ACL contamination, citation drift, repair exhaustion…).
 - **🔌 Headless + embeddable** — SSE/WebSocket streaming backend and a framework-agnostic `<rag-chat>` Web Component that drops into any host app.
 
@@ -152,7 +151,7 @@ Each stage is an independent, testable module under [`app/`](./app). The online 
 
 ## 🚀 Quickstart
 
-> **Runs offline out of the box.** The default mode uses deterministic embeddings and an *extractive* generator (grounded by construction — it cannot hallucinate), so the Express Lane works with **no API keys and no Postgres**. Set `KOS_MODE=api` for real LLMs and `VECTOR_STORE=pgvector` for production storage.
+> **Runs offline out of the box.** The default mode uses deterministic embeddings and an *extractive* generator (it only returns text taken from retrieved passages), so the Express Lane works with **no API keys and no Postgres**. Set `KOS_MODE=api` for real LLMs and `VECTOR_STORE=pgvector` for production storage.
 
 ### Option A — Docker Compose
 
@@ -287,7 +286,7 @@ Secrets come from environment variables (`ANTHROPIC_API_KEY`, `COHERE_API_KEY`, 
 
 ## ⚡ Performance
 
-Targets validated against a production-scale corpus:
+Design targets. These have not been measured on a production-scale corpus:
 
 | Target | Express Lane | Deep Lane |
 |---|---|---|
@@ -303,7 +302,7 @@ Express Lane carries 60–70% of traffic → blended P95 stays under 3s. Optimiz
 
 ## 📍 Project Status
 
-Knowledge OS is being built **in public, phase by phase**. Current state of the scaffold:
+Knowledge OS is **paused after Phase 1**. Current state of the scaffold:
 
 **✅ Express Lane runs end-to-end offline today** — ingest → hybrid retrieve → rerank → verify → cited answer (or abstention). Verified by `tests/test_smoke.py`.
 
@@ -325,6 +324,22 @@ Knowledge OS is being built **in public, phase by phase**. Current state of the 
 | `app/security/guardrails.py` — PII redaction, prompt-injection, RBAC→ACL | ✅ complete |
 | `app/cache.py` — semantic answer cache · `app/evals/` — faithfulness + golden set | ✅ complete |
 | Deep Lane LLM planner, knowledge graph, ColPali, React UI, K8s | ⏳ remaining |
+
+### What this proves
+
+Each row links to the code and to a test or a committed eval output. All tests run offline in CI (no model download, no API key). Numbers come from a local run on the 3-document demo corpus and the 6-item golden set; they are small-sample results, not benchmarks.
+
+| Capability | Code | Evidence | Measured result |
+|---|---|---|---|
+| Cross-encoder reranking (Hugging Face, PyTorch) | [`app/providers/cross_encoder.py`](app/providers/cross_encoder.py) | [`evals/results/rerank_compare.json`](evals/results/rerank_compare.json), [`tests/test_cross_encoder.py`](tests/test_cross_encoder.py) | Grounded-answer rate 3/6 (lexical) → 4/6 (`ms-marco-MiniLM-L-6-v2`) |
+| Model fallback + timeout | [`app/providers/gateway.py`](app/providers/gateway.py), [`app/runtime.py`](app/runtime.py) `build_gateway` | [`tests/test_gateway.py`](tests/test_gateway.py), [`tests/test_runtime_gateway.py`](tests/test_runtime_gateway.py) | Error and timeout fall through to the next model; a down LLM ends at the extractive floor |
+| Response cache (prompt hash) | [`app/providers/gateway.py`](app/providers/gateway.py) `PromptCache` | [`tests/test_gateway.py`](tests/test_gateway.py) | Same prompt → 1 model call; TTL expiry, LRU eviction, failures not cached |
+| LangChain retriever adapter | [`app/adapters/langchain.py`](app/adapters/langchain.py) | [`tests/test_langchain_adapter.py`](tests/test_langchain_adapter.py) | Same ACL-filtered hybrid retrieval + rerank; tenant isolation tested |
+| Model registry, golden-gated promotion | [`app/evals/registry.py`](app/evals/registry.py) | [`registry/runs.jsonl`](registry/runs.jsonl), [`registry/champion.json`](registry/champion.json), [`tests/test_registry.py`](tests/test_registry.py) | 3 runs recorded; cross-encoder run promoted; a later 3/6 run refused as a regression |
+| Incident runbook | [`docs/runbook.md`](docs/runbook.md) | Steps link to `verify.py`, `gateway.py`, `pgvector.py` | Bad answers, model down, slow database |
+| Responsible AI | [`docs/responsible-ai.md`](docs/responsible-ai.md) | Abstain item is a hard veto in `golden_gate` | Data flows, abstain policy, human review, and listed gaps |
+
+Reproduce: `pip install -e ".[dev,rerank,langchain]"`, then `python -m app.evals.compare_rerank` and `python -m app.evals.registry record --reranker cross-encoder --promote`.
 
 ---
 
@@ -365,13 +380,6 @@ Contributions are welcome and appreciated! Knowledge OS is intentionally modular
 
 Good first issues: implement `classify_lane` routing heuristics, add a parser for a new format, wire an additional reranker backend, or expand the golden dataset. See [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) to orient yourself before diving in.
 
----
-
-## ⭐ Star History
-
-If Knowledge OS is useful to you, a star helps others find it.
-
-[![Star History Chart](https://api.star-history.com/svg?repos=anantbhandarkar/knowledge-os&type=Date)](https://star-history.com/#anantbhandarkar/knowledge-os&Date)
 
 ---
 
@@ -405,8 +413,8 @@ Knowledge OS stands on the shoulders of the open-source RAG ecosystem — **Llam
 
 <div align="center">
 
-**Built for teams that need answers they can trust — and trace.**
+**Answers with sources, or an abstention.**
 
-⭐️ Star us · 🐛 [Report a bug](https://github.com/anantbhandarkar/knowledge-os/issues) · 💡 [Request a feature](https://github.com/anantbhandarkar/knowledge-os/issues) · 📖 [Architecture](./docs/ARCHITECTURE.md)
+🐛 [Report a bug](https://github.com/anantbhandarkar/knowledge-os/issues) · 💡 [Request a feature](https://github.com/anantbhandarkar/knowledge-os/issues) · 📖 [Architecture](./docs/ARCHITECTURE.md)
 
 </div>

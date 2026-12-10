@@ -15,10 +15,9 @@ async def run_eval() -> dict[str, Any]:
     A hit requires both: the expected substring appears in the answer (case-
     insensitive) AND the gate decision matches the expected decision.
     """
+    from app.evals.golden import GOLDEN
     from app.graph import COMPILED_GRAPH
     from app.models import PipelineState
-
-    from app.evals.golden import GOLDEN
 
     items: list[dict[str, Any]] = []
     hits = 0

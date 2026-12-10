@@ -1,0 +1,90 @@
+{
+  "versions": {
+    "torch": "2.8.0",
+    "transformers": "4.57.6"
+  },
+  "generator": "offline-extractive",
+  "embedder": "offline-hash",
+  "corpus_docs": 3,
+  "python": "3.12.12",
+  "runs": [
+    {
+      "reranker": "offline-lexical",
+      "hits": 3,
+      "n": 6,
+      "grounded_answer_rate": 0.5,
+      "eval_seconds": 2.44,
+      "items": [
+        {
+          "query": "How long until contractor JWT tokens expire?",
+          "hit": false,
+          "decision": "pass"
+        },
+        {
+          "query": "How long do standard employee tokens last?",
+          "hit": true,
+          "decision": "pass"
+        },
+        {
+          "query": "How long are audit logs retained?",
+          "hit": true,
+          "decision": "pass"
+        },
+        {
+          "query": "What is the backup retention period?",
+          "hit": false,
+          "decision": "abstain"
+        },
+        {
+          "query": "Within how long must on-call engineers acknowledge an incident?",
+          "hit": false,
+          "decision": "abstain"
+        },
+        {
+          "query": "What is the company's policy on remote work in Antarctica?",
+          "hit": true,
+          "decision": "abstain"
+        }
+      ]
+    },
+    {
+      "reranker": "hf-cross-encoder:cross-encoder/ms-marco-MiniLM-L-6-v2",
+      "hits": 4,
+      "n": 6,
+      "grounded_answer_rate": 0.6667,
+      "eval_seconds": 1.31,
+      "items": [
+        {
+          "query": "How long until contractor JWT tokens expire?",
+          "hit": false,
+          "decision": "pass"
+        },
+        {
+          "query": "How long do standard employee tokens last?",
+          "hit": true,
+          "decision": "pass"
+        },
+        {
+          "query": "How long are audit logs retained?",
+          "hit": true,
+          "decision": "pass"
+        },
+        {
+          "query": "What is the backup retention period?",
+          "hit": false,
+          "decision": "abstain"
+        },
+        {
+          "query": "Within how long must on-call engineers acknowledge an incident?",
+          "hit": true,
+          "decision": "pass"
+        },
+        {
+          "query": "What is the company's policy on remote work in Antarctica?",
+          "hit": true,
+          "decision": "abstain"
+        }
+      ]
+    }
+  ]
+}

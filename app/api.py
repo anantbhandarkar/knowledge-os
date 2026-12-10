@@ -66,13 +66,14 @@ async def ingest(req: IngestRequest):
 
 @app.post("/ingest/file")
 async def ingest_file_endpoint(
-    file: UploadFile = File(...),
+    file: UploadFile = File(...),  # noqa: B008 - FastAPI dependency marker
     tenant_id: str = Form("default"),
     acl_tags: str = Form(""),
     refine: bool = Form(False),
 ):
     """Upload a PDF/DOCX/PPTX/HTML/MD/TXT file -> CanonicalDoc JSON -> indexed."""
     import tempfile
+
     from app.ingest import ingest_file
 
     suffix = pathlib.Path(file.filename or "upload.txt").suffix or ".txt"
@@ -106,7 +107,7 @@ async def chat(req: ChatRequest):
 
 @app.post("/search")
 async def search(req: ChatRequest):
-    from app import retrieval, rerank
+    from app import rerank, retrieval
     state = await retrieval.retrieve(_run(req))
     state = await rerank.fuse_and_rerank(state)
     return {"evidence": [e.model_dump() for e in state.evidence]}

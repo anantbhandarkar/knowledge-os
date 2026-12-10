@@ -40,7 +40,7 @@ async def refine_canonical(doc: CanonicalDoc, *, enabled: bool = False) -> Canon
             continue
         try:
             cleaned = await fn(_PROMPT.format(text=original))
-        except Exception:
+        except Exception:  # noqa: BLE001, S112 - best-effort refine; keep the original text
             continue
         if not isinstance(cleaned, str) or not cleaned.strip():
             continue
