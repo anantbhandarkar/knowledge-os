@@ -46,6 +46,7 @@ class HashEmbedder:
         for text in texts:
             vec = [0.0] * self.dim
             for term, count in Counter(_tok(text)).items():
+                # pqc-ok: bucket hash, not security
                 h = int(hashlib.md5(term.encode()).hexdigest(), 16)
                 idx = h % self.dim
                 sign = 1.0 if (h >> 8) & 1 else -1.0
