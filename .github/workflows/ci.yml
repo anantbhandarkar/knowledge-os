@@ -19,14 +19,27 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-          cache: pip
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: pyproject.toml
+
+      # Mypy checks file hashes, so a stale cache costs time but does not hide an error.
+      - uses: actions/cache@v4
+        with:
+          path: .mypy_cache
+          key: mypy-${{ runner.os }}-3.12-${{ hashFiles('pyproject.toml') }}-${{ github.sha }}
+          restore-keys: |
+            mypy-${{ runner.os }}-3.12-${{ hashFiles('pyproject.toml') }}-
 
       - name: Install (dev + api extras for full type resolution)
+        env:
+          UV_COMPILE_BYTECODE: "1"
         run: |
-          python -m pip install --upgrade pip
           # CPU-only torch wheel keeps the install small; tests never download a model.
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install -e ".[dev,api,parse,rerank,langchain]"
+          uv pip install --system torch --index-url https://download.pytorch.org/whl/cpu
+          uv pip install --system -e ".[dev,api,parse,rerank,langchain]"
 
       - name: Ruff (lint)
         run: ruff check .
