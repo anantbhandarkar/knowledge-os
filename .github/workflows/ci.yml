@@ -34,6 +34,8 @@ jobs:
             mypy-${{ runner.os }}-3.12-${{ hashFiles('pyproject.toml') }}-
 
       - name: Install (dev + api extras for full type resolution)
+        env:
+          UV_COMPILE_BYTECODE: "1"
         run: |
           # CPU-only torch wheel keeps the install small; tests never download a model.
           uv pip install --system torch --index-url https://download.pytorch.org/whl/cpu
